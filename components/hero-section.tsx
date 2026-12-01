@@ -43,22 +43,6 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: 'easeOut' }}
           >
-            {/* Eyebrow */}
-            <motion.div
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] mb-6 shadow-sm"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF3030] opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF3030]" />
-              </span>
-              <span className="text-xs font-semibold tracking-[0.18em] text-[var(--text-muted)] uppercase">
-                PORTFOLIO · 2026
-              </span>
-            </motion.div>
-
             {/* Main Headline (Aamir Saifi) */}
             <motion.h1
               initial={{ opacity: 0, y: 18 }}

@@ -1,7 +1,20 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Palette, Video, CheckCircle2, Sparkles, ArrowUpRight } from 'lucide-react';
+import {
+  Palette,
+  Video,
+  Sparkles,
+  ArrowUpRight,
+  PenTool,
+  SwatchBook,
+  LayoutGrid,
+  Presentation,
+  Clapperboard,
+  Smartphone,
+  WandSparkles,
+  AudioWaveform,
+} from 'lucide-react';
 
 export function ServicesSection() {
   const scrollToContact = () => {
@@ -16,10 +29,22 @@ export function ServicesSection() {
       description:
         'We craft distinctive brand aesthetics, graphic assets, and visual systems that align with your voice and elevate your market presence.',
       bulletPoints: [
-        'Comprehensive Visual Identity & Logo Systems',
-        'Custom Typography, Palettes & Brand Guidelines',
-        'High-Impact Social Media Graphics & Banners',
-        'Pitch Decks, Marketing Collateral & Print Assets',
+        {
+          text: 'Comprehensive Visual Identity & Logo Systems',
+          icon: PenTool,
+        },
+        {
+          text: 'Custom Typography, Palettes & Brand Guidelines',
+          icon: SwatchBook,
+        },
+        {
+          text: 'High-Impact Social Media Graphics & Banners',
+          icon: LayoutGrid,
+        },
+        {
+          text: 'Pitch Decks, Marketing Collateral & Print Assets',
+          icon: Presentation,
+        },
       ],
     },
     {
@@ -29,10 +54,22 @@ export function ServicesSection() {
       description:
         'Transforming raw footage into engaging visual stories. Specialized in pacing, rhythm, color grading, and dynamic motion graphics.',
       bulletPoints: [
-        'Cinematic Event Films & Brand Promos',
-        'Scroll-Stopping Short-Form Reels & TikToks (9:16)',
-        'Motion Graphics, VFX & Kinetic Typography',
-        'Professional Audio Editing, Sound Design & Color Grading',
+        {
+          text: 'Cinematic Event Films & Brand Promos',
+          icon: Clapperboard,
+        },
+        {
+          text: 'Scroll-Stopping Short-Form Reels & TikToks (9:16)',
+          icon: Smartphone,
+        },
+        {
+          text: 'Motion Graphics, VFX & Kinetic Typography',
+          icon: WandSparkles,
+        },
+        {
+          text: 'Professional Audio Editing, Sound Design & Color Grading',
+          icon: AudioWaveform,
+        },
       ],
     },
   ];
@@ -105,12 +142,19 @@ export function ServicesSection() {
 
                   {/* Bullet Points */}
                   <div className="space-y-3.5 mb-10 pt-6 border-t border-[var(--border-subtle)]">
-                    {service.bulletPoints.map((point) => (
-                      <div key={point} className="flex items-start gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-[var(--brand-red-text)] shrink-0 mt-0.5" />
-                        <span className="text-sm text-[var(--text-primary)] font-medium leading-snug">{point}</span>
-                      </div>
-                    ))}
+                    {service.bulletPoints.map((point) => {
+                      const PointIcon = point.icon;
+                      return (
+                        <div key={point.text} className="flex items-center gap-3.5">
+                          <span className="w-8 h-8 rounded-lg bg-[#FF3030]/10 border border-[#FF3030]/25 text-[var(--brand-red-text)] flex items-center justify-center shrink-0">
+                            <PointIcon className="w-4 h-4" />
+                          </span>
+                          <span className="text-sm text-[var(--text-primary)] font-medium leading-snug">
+                            {point.text}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
