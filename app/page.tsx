@@ -44,7 +44,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white flex flex-col selection:bg-[#FF3030] selection:text-white relative">
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col selection:bg-[#FF3030] selection:text-white relative transition-colors duration-300">
       <ScrollProgress />
       <CursorSpotlight />
       <CinematicBackground />

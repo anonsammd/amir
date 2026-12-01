@@ -1,28 +1,86 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-nuvetra), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-nuvetra), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-nuvetra), system-ui, -apple-system, sans-serif;
+}
+
 :root {
-  --background: #050505;
-  --foreground: #ffffff;
-  --brand-black: #050505;
-  --brand-surface: #101010;
-  --brand-surface-secondary: #171717;
-  --brand-white: #ffffff;
-  --brand-muted: #b8b8b8;
-  --brand-red: #ff3030;
-  --brand-red-dark: #a90f20;
+  --bg-primary: #F6F5F3;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #FAF9F7;
+  --bg-secondary: #ECEAE5;
+  --bg-input: #F2F0EC;
+  --bg-glass: rgba(246, 245, 243, 0.86);
+  --bg-glass-drawer: rgba(246, 245, 243, 0.96);
+
+  --text-primary: #111114;
+  --text-secondary: #27272A;
+  --text-muted: #52525B;
+
+  --border-subtle: #E4E2DD;
+  --border-strong: #D4D1CA;
+
+  --brand-red: #FF3030;
+  --brand-red-text: #D91E2A;
+  --brand-red-dark: #A90F20;
+
+  --card-shadow: 0 10px 30px -12px rgba(17, 17, 20, 0.08), 0 2px 8px -2px rgba(17, 17, 20, 0.04);
+  --card-shadow-hover: 0 20px 40px -15px rgba(255, 48, 48, 0.16), 0 8px 20px -6px rgba(17, 17, 20, 0.08);
+  --grid-dot-color: rgba(17, 17, 20, 0.09);
+
+  --background: var(--bg-primary);
+  --foreground: var(--text-primary);
+}
+
+.dark {
+  --bg-primary: #050505;
+  --bg-surface: #101012;
+  --bg-surface-hover: #151518;
+  --bg-secondary: #17171B;
+  --bg-input: #08080A;
+  --bg-glass: rgba(5, 5, 5, 0.85);
+  --bg-glass-drawer: rgba(5, 5, 5, 0.96);
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #E4E4E7;
+  --text-muted: #B0B0BC;
+
+  --border-subtle: #1D1D22;
+  --border-strong: #2A2A32;
+
+  --brand-red: #FF3030;
+  --brand-red-text: #FF3030;
+  --brand-red-dark: #A90F20;
+
+  --card-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+  --card-shadow-hover: 0 20px 45px -15px rgba(255, 48, 48, 0.22);
+  --grid-dot-color: rgba(255, 255, 255, 0.06);
+
+  --background: var(--bg-primary);
+  --foreground: var(--text-primary);
 }
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
+  font-family: var(--font-nuvetra), system-ui, -apple-system, sans-serif;
 }
 
 body {
-  background-color: #050505;
-  color: #ffffff;
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-nuvetra), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   min-height: 100vh;
+}
+
+*,
+*::before,
+*::after {
+  font-family: inherit;
 }
 
 /* Custom Scrollbar */
@@ -30,19 +88,19 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #050505;
+  background: var(--bg-primary);
 }
 ::-webkit-scrollbar-thumb {
-  background: #262626;
+  background: var(--border-strong);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff3030;
+  background: var(--brand-red);
 }
 
 /* Red Glow Utilities */
 .glow-red-sm {
-  box-shadow: 0 0 15px rgba(255, 48, 48, 0.15);
+  box-shadow: 0 0 15px rgba(255, 48, 48, 0.16);
 }
 
 .glow-red-md {
@@ -54,7 +112,7 @@ body {
 }
 
 .text-gradient-red {
-  background: linear-gradient(135deg, #ffffff 30%, #ff3030 100%);
+  background: linear-gradient(135deg, var(--text-primary) 30%, #ff3030 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -67,11 +125,11 @@ body {
 
 /* Red Subtle Radial Backgrounds */
 .bg-red-radial {
-  background: radial-gradient(circle at 50% 50%, rgba(255, 48, 48, 0.12) 0%, rgba(5, 5, 5, 0) 70%);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 48, 48, 0.12) 0%, transparent 70%);
 }
 
 .bg-red-radial-top {
-  background: radial-gradient(circle at 50% 0%, rgba(255, 48, 48, 0.15) 0%, rgba(5, 5, 5, 0) 70%);
+  background: radial-gradient(circle at 50% 0%, rgba(255, 48, 48, 0.15) 0%, transparent 70%);
 }
 
 /* 9:16 Aspect Ratio Helper */
@@ -81,5 +139,24 @@ body {
 
 /* Section scroll offset for header */
 section[id] {
-  scroll-margin-top: 80px;
+  scroll-margin-top: 84px;
+}
+
+/* Editorial Card Surface */
+.studio-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+  transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease, background-color 0.28s ease;
+}
+
+.studio-card:hover {
+  border-color: rgba(255, 48, 48, 0.55);
+  box-shadow: var(--card-shadow-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
