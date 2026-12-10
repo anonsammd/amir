@@ -119,9 +119,9 @@ export function HeroSection() {
                 </div>
               </div>
               <div className="rounded-2xl bg-[var(--bg-surface)]/70 border border-[var(--border-subtle)] px-4 py-3.5 shadow-sm">
-                <div className="text-2xl sm:text-3xl font-black text-[var(--brand-red-text)]">9:16</div>
+                <div className="text-2xl sm:text-3xl font-black text-[var(--brand-red-text)]">360°</div>
                 <div className="text-[11px] sm:text-xs text-[var(--text-muted)] font-semibold uppercase tracking-wider mt-0.5">
-                  Reel Specialist
+                  Brand Identity
                 </div>
               </div>
             </motion.div>

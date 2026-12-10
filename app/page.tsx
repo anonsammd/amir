@@ -52,8 +52,8 @@ export default async function HomePage() {
       <main className="flex-grow relative z-10">
         <HeroSection />
         <ServicesSection />
-        <ProjectsSection initialProjects={projects} />
         <DesignProjectsSection initialDesignProjects={designProjects} />
+        <ProjectsSection initialProjects={projects} />
         <AccountsSection initialAccounts={accounts} />
         <AboutSection />
         <ContactSection />
