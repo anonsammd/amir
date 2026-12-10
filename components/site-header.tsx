@@ -10,7 +10,7 @@ import { useTheme } from './theme-provider';
 const NAV_ITEMS = [
   { label: 'Home', href: '#home' },
   { label: 'Services', href: '#services' },
-  { label: 'Work', href: '#reels' },
+  { label: 'Work', href: '#design-showcase' },
   { label: 'Accounts', href: '#accounts' },
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
