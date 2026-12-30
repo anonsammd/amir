@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { Project, DesignProject, SocialAccount } from './types';
+import { detectVideoSource } from './video';
 import { promises as fs } from 'fs';
 import path from 'path';
 
@@ -64,7 +65,8 @@ export async function initializeDatabase(): Promise<void> {
           id VARCHAR(64) PRIMARY KEY,
           title TEXT NOT NULL,
           youtube_url TEXT NOT NULL,
-          youtube_id VARCHAR(64) NOT NULL,
+          youtube_id VARCHAR(128) NOT NULL,
+          source VARCHAR(32) DEFAULT 'youtube',
           category VARCHAR(64) NOT NULL,
           description TEXT,
           custom_thumbnail TEXT,
@@ -74,6 +76,9 @@ export async function initializeDatabase(): Promise<void> {
           created_at TIMESTAMPTZ DEFAULT NOW(),
           updated_at TIMESTAMPTZ DEFAULT NOW()
         );
+
+        ALTER TABLE projects ADD COLUMN IF NOT EXISTS source VARCHAR(32) DEFAULT 'youtube';
+        ALTER TABLE projects ALTER COLUMN youtube_id TYPE VARCHAR(128);
 
         CREATE TABLE IF NOT EXISTS design_projects (
           id VARCHAR(64) PRIMARY KEY,
@@ -111,14 +116,15 @@ export async function initializeDatabase(): Promise<void> {
           const projects: Project[] = JSON.parse(raw);
           for (const p of projects) {
             await client.query(
-              `INSERT INTO projects (id, title, youtube_url, youtube_id, category, description, custom_thumbnail, featured, display_order, hidden, created_at, updated_at)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+              `INSERT INTO projects (id, title, youtube_url, youtube_id, source, category, description, custom_thumbnail, featured, display_order, hidden, created_at, updated_at)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
                ON CONFLICT (id) DO NOTHING;`,
               [
                 p.id,
                 p.title,
                 p.youtubeUrl,
                 p.youtubeId,
+                detectVideoSource(p.youtubeUrl, p.source),
                 p.category,
                 p.description || '',
                 p.customThumbnail || '',
@@ -213,11 +219,14 @@ export async function getDbProjects(includeHidden: boolean = false): Promise<Pro
   if (!db) return [];
 
   const query = includeHidden
-    ? `SELECT id, title, youtube_url as "youtubeUrl", youtube_id as "youtubeId", category, description, custom_thumbnail as "customThumbnail", featured, display_order as "displayOrder", hidden, created_at as "createdAt", updated_at as "updatedAt" FROM projects ORDER BY display_order ASC;`
-    : `SELECT id, title, youtube_url as "youtubeUrl", youtube_id as "youtubeId", category, description, custom_thumbnail as "customThumbnail", featured, display_order as "displayOrder", hidden, created_at as "createdAt", updated_at as "updatedAt" FROM projects WHERE hidden = false ORDER BY display_order ASC;`;
+    ? `SELECT id, title, youtube_url as "youtubeUrl", youtube_id as "youtubeId", source, category, description, custom_thumbnail as "customThumbnail", featured, display_order as "displayOrder", hidden, created_at as "createdAt", updated_at as "updatedAt" FROM projects ORDER BY display_order ASC;`
+    : `SELECT id, title, youtube_url as "youtubeUrl", youtube_id as "youtubeId", source, category, description, custom_thumbnail as "customThumbnail", featured, display_order as "displayOrder", hidden, created_at as "createdAt", updated_at as "updatedAt" FROM projects WHERE hidden = false ORDER BY display_order ASC;`;
 
   const res = await db.query(query);
-  return res.rows;
+  return res.rows.map((row) => ({
+    ...row,
+    source: detectVideoSource(row.youtubeUrl, row.source),
+  }));
 }
 
 export async function upsertDbProject(projectData: Partial<Project> & { title: string; youtubeUrl: string; youtubeId: string; category: string }): Promise<{ success: boolean; project?: Project; error?: string }> {
@@ -237,11 +246,14 @@ export async function upsertDbProject(projectData: Partial<Project> & { title: s
     displayOrder = parseInt(countRes.rows[0].count, 10) + 1;
   }
 
+  const resolvedSource = detectVideoSource(projectData.youtubeUrl, projectData.source);
+
   const project: Project = {
     id: projectId,
     title: projectData.title,
     youtubeUrl: projectData.youtubeUrl,
     youtubeId: projectData.youtubeId,
+    source: resolvedSource,
     category: projectData.category.toUpperCase(),
     description: projectData.description || '',
     customThumbnail: projectData.customThumbnail || '',
@@ -253,12 +265,13 @@ export async function upsertDbProject(projectData: Partial<Project> & { title: s
   };
 
   await db.query(
-    `INSERT INTO projects (id, title, youtube_url, youtube_id, category, description, custom_thumbnail, featured, display_order, hidden, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+    `INSERT INTO projects (id, title, youtube_url, youtube_id, source, category, description, custom_thumbnail, featured, display_order, hidden, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
      ON CONFLICT (id) DO UPDATE SET
        title = EXCLUDED.title,
        youtube_url = EXCLUDED.youtube_url,
        youtube_id = EXCLUDED.youtube_id,
+       source = EXCLUDED.source,
        category = EXCLUDED.category,
        description = EXCLUDED.description,
        custom_thumbnail = EXCLUDED.custom_thumbnail,
@@ -271,6 +284,7 @@ export async function upsertDbProject(projectData: Partial<Project> & { title: s
       project.title,
       project.youtubeUrl,
       project.youtubeId,
+      project.source,
       project.category,
       project.description,
       project.customThumbnail,

@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminSession } from '@/lib/auth';
 import { getProjects, upsertProject, deleteProject } from '@/lib/github-store';
-import { parseYouTubeVideoId } from '@/lib/youtube';
+import { parseVideoSource } from '@/lib/video';
 import { z } from 'zod';
 
 const projectSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(1, 'Title is required').max(100, 'Title too long'),
-  youtubeUrl: z.string().min(1, 'YouTube URL or Video ID is required'),
+  youtubeUrl: z.string().min(1, 'Video URL is required'),
+  source: z.enum(['youtube', 'instagram']).optional(),
   category: z.string().min(1, 'Category is required'),
   description: z.string().optional().default(''),
   customThumbnail: z.string().optional().default(''),
@@ -40,11 +41,15 @@ export async function POST(request: Request) {
 
     const { id, title, youtubeUrl, category, description, customThumbnail, featured, displayOrder, hidden } = validation.data;
 
-    // Validate and extract YouTube ID
-    const parsedYt = parseYouTubeVideoId(youtubeUrl);
-    if (!parsedYt.isValid || !parsedYt.videoId) {
+    // Validate and extract YouTube or Instagram video ID
+    const parsedVideo = parseVideoSource(youtubeUrl);
+    if (!parsedVideo.isValid || !parsedVideo.videoId || !parsedVideo.source) {
       return NextResponse.json(
-        { error: 'Invalid YouTube URL or Video ID. Please provide a valid YouTube link or video ID.' },
+        {
+          error:
+            parsedVideo.error ||
+            'Invalid video URL. Please provide a valid YouTube (Shorts/Watch) or Instagram (Reel/Post) link.',
+        },
         { status: 400 }
       );
     }
@@ -53,7 +58,8 @@ export async function POST(request: Request) {
       id,
       title: title.trim(),
       youtubeUrl: youtubeUrl.trim(),
-      youtubeId: parsedYt.videoId,
+      youtubeId: parsedVideo.videoId,
+      source: parsedVideo.source,
       category: category.trim().toUpperCase(),
       description: description?.trim() || '',
       customThumbnail: customThumbnail?.trim() || '',

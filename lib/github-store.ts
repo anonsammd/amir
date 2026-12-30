@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { Project, DesignProject, SocialAccount } from './types';
+import { detectVideoSource } from './video';
 import {
   isDatabaseConfigured,
   getDbProjects,
@@ -161,7 +162,9 @@ export async function getProjects(includeHidden: boolean = false): Promise<Proje
   }
 
   const { data } = await readGitHubJson<Project>(GITHUB_PROJECTS_PATH, LOCAL_PROJECTS_PATH);
-  const sorted = data.sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+  const sorted = data
+    .map((p) => ({ ...p, source: detectVideoSource(p.youtubeUrl, p.source) }))
+    .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
   if (includeHidden) return sorted;
   return sorted.filter((p) => !p.hidden);
 }
@@ -177,13 +180,19 @@ export async function upsertProject(projectData: Partial<Project> & { title: str
 
   const { data: existingProjects, sha } = await readGitHubJson<Project>(GITHUB_PROJECTS_PATH, LOCAL_PROJECTS_PATH);
   const now = new Date().toISOString();
+  const resolvedSource = detectVideoSource(projectData.youtubeUrl, projectData.source);
   let updatedProject: Project;
   let newList: Project[];
 
   if (projectData.id) {
     const idx = existingProjects.findIndex((p) => p.id === projectData.id);
     if (idx === -1) return { success: false, error: `Project not found.` };
-    updatedProject = { ...existingProjects[idx], ...projectData, updatedAt: now };
+    updatedProject = {
+      ...existingProjects[idx],
+      ...projectData,
+      source: resolvedSource,
+      updatedAt: now,
+    };
     newList = [...existingProjects];
     newList[idx] = updatedProject;
   } else {
@@ -193,6 +202,7 @@ export async function upsertProject(projectData: Partial<Project> & { title: str
       title: projectData.title,
       youtubeUrl: projectData.youtubeUrl,
       youtubeId: projectData.youtubeId,
+      source: resolvedSource,
       category: projectData.category.toUpperCase(),
       description: projectData.description || '',
       customThumbnail: projectData.customThumbnail || '',

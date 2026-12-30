@@ -26,6 +26,8 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         <YouTubeEmbed
           videoId={project.youtubeId}
           title={project.title}
+          source={project.source}
+          sourceUrl={project.youtubeUrl}
           customThumbnail={project.customThumbnail}
         />
       </div>

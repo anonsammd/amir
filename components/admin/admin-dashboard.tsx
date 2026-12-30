@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Project, DesignProject, SocialAccount } from '@/lib/types';
+import { detectVideoSource } from '@/lib/video';
 import { ProjectForm } from './project-form';
 import { DesignProjectForm } from './design-project-form';
 import { AccountForm } from './account-form';
@@ -350,6 +351,7 @@ export function AdminDashboard({ initialProjects, initialDesignProjects, initial
           <div>
             {isAddingProject || editingProject ? (
               <ProjectForm
+                key={editingProject?.id || 'new-project'}
                 projectToEdit={editingProject}
                 onSuccess={() => {
                   setIsAddingProject(false);
@@ -404,7 +406,7 @@ export function AdminDashboard({ initialProjects, initialDesignProjects, initial
                             )}
                           </div>
                           <div className="text-xs font-mono text-[#B8B8B8] mt-1">
-                            ID: {proj.youtubeId} · Order: {proj.displayOrder}
+                            {detectVideoSource(proj.youtubeUrl, proj.source).toUpperCase()} · ID: {proj.youtubeId} · Order: {proj.displayOrder}
                           </div>
                         </div>
                       </div>

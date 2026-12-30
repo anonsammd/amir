@@ -49,8 +49,8 @@ export function parseYouTubeVideoId(input: string): ParsedYouTubeInfo {
         return { videoId: vParam, isValid: true };
       }
 
-      // /shorts/VIDEO_ID
-      if (url.pathname.startsWith('/shorts/')) {
+      // /shorts/VIDEO_ID or /live/VIDEO_ID
+      if (url.pathname.startsWith('/shorts/') || url.pathname.startsWith('/live/')) {
         const parts = url.pathname.split('/');
         const candidate = parts[2];
         if (candidate && /^[a-zA-Z0-9_-]{11}$/.test(candidate)) {

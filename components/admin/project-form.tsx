@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Project } from '@/lib/types';
-import { parseYouTubeVideoId } from '@/lib/youtube';
+import { parseVideoSource } from '@/lib/video';
 import { YouTubeEmbed } from '../youtube-embed';
 import { Check, Loader2, Video, Eye, EyeOff, Save, AlertCircle } from 'lucide-react';
 
@@ -26,22 +26,10 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Derive preview YouTube ID
-  const parsedPreview = parseYouTubeVideoId(youtubeUrl);
-  const previewVideoId = parsedPreview.videoId || '5E4q3_Lq328'; // fallback sample video ID for live preview
-
-  useEffect(() => {
-    if (projectToEdit) {
-      setTitle(projectToEdit.title);
-      setYoutubeUrl(projectToEdit.youtubeUrl);
-      setCategory(projectToEdit.category);
-      setDescription(projectToEdit.description || '');
-      setCustomThumbnail(projectToEdit.customThumbnail || '');
-      setFeatured(projectToEdit.featured);
-      setDisplayOrder(projectToEdit.displayOrder);
-      setHidden(projectToEdit.hidden);
-    }
-  }, [projectToEdit]);
+  // Derive preview source & ID (YouTube or Instagram)
+  const parsedPreview = parseVideoSource(youtubeUrl);
+  const previewSource = parsedPreview.source || 'youtube';
+  const previewVideoId = parsedPreview.videoId || '5E4q3_Lq328';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,9 +37,12 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
     setErrorMsg(null);
     setSuccessMsg(null);
 
-    const parsed = parseYouTubeVideoId(youtubeUrl);
-    if (!parsed.isValid || !parsed.videoId) {
-      setErrorMsg('Please enter a valid YouTube URL or 11-character Video ID.');
+    const parsed = parseVideoSource(youtubeUrl);
+    if (!parsed.isValid || !parsed.videoId || !parsed.source) {
+      setErrorMsg(
+        parsed.error ||
+          'Please enter a valid YouTube (Shorts/Watch/ID) or Instagram (Reel/Post) URL.'
+      );
       setIsSubmitting(false);
       return;
     }
@@ -62,6 +53,7 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
         title,
         youtubeUrl,
         youtubeId: parsed.videoId,
+        source: parsed.source,
         category,
         description,
         customThumbnail,
@@ -106,7 +98,7 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
             <button
               type="button"
               onClick={onCancel}
-              className="text-xs font-mono text-[#B8B8B8] hover:text-white"
+              className="text-xs font-mono text-[#B8B8B8] hover:text-white cursor-pointer"
             >
               Cancel
             </button>
@@ -143,10 +135,10 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
             />
           </div>
 
-          {/* YouTube Link / ID */}
+          {/* Video Link (YouTube or Instagram) */}
           <div>
             <label className="block text-xs font-mono font-bold text-[#B8B8B8] uppercase tracking-wider mb-2">
-              YouTube Video Link / Shorts URL / Video ID *
+              Video URL (YouTube Shorts / Watch or Instagram Reel) *
             </label>
             <div className="relative">
               <input
@@ -154,13 +146,28 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
                 required
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
-                placeholder="https://www.youtube.com/shorts/5E4q3_Lq328"
+                placeholder="https://www.youtube.com/shorts/... or https://www.instagram.com/reel/..."
                 className="w-full px-4 py-2.5 rounded-xl bg-[#050505] border border-[#262626] focus:border-[#FF3030] text-white text-sm focus:outline-none transition-colors"
               />
             </div>
-            <p className="text-[11px] text-[#B8B8B8] mt-1 font-mono">
-              Supports shorts, watch links, embed links, or raw 11-char video IDs.
-            </p>
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+              <span className="text-[#B8B8B8]">
+                Supports YouTube Shorts, Watch links, IDs, and Instagram Reels / Posts.
+              </span>
+              {youtubeUrl.trim().length > 0 && (
+                parsedPreview.isValid && parsedPreview.source ? (
+                  <span className="px-2 py-0.5 rounded bg-green-900/30 border border-green-700/50 text-green-400 uppercase">
+                    {parsedPreview.source === 'instagram'
+                      ? `Instagram ${parsedPreview.instagramType || 'reel'} (${parsedPreview.videoId})`
+                      : `YouTube (${parsedPreview.videoId})`}
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded bg-[#A90F20]/30 border border-[#FF3030]/40 text-[#FF3030]">
+                    Invalid YouTube or Instagram URL
+                  </span>
+                )
+              )}
+            </div>
           </div>
 
           {/* Category */}
@@ -219,6 +226,9 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
               placeholder="https://images.unsplash.com/... or /images/..."
               className="w-full px-4 py-2.5 rounded-xl bg-[#050505] border border-[#262626] focus:border-[#FF3030] text-white text-sm focus:outline-none transition-colors"
             />
+            <p className="text-[11px] text-[#B8B8B8] mt-1 font-mono">
+              Optional custom cover image (recommended for Instagram Reels if you want a custom thumbnail).
+            </p>
           </div>
 
           {/* Toggles */}
@@ -253,7 +263,7 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
               <button
                 type="button"
                 onClick={onCancel}
-                className="px-5 py-2.5 rounded-xl bg-[#171717] hover:bg-[#262626] text-white text-xs font-bold uppercase transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-[#171717] hover:bg-[#262626] text-white text-xs font-bold uppercase transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -262,7 +272,7 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-[#FF3030] hover:bg-[#A90F20] text-white text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 shadow-[0_0_15px_rgba(255,48,48,0.3)] disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#FF3030] hover:bg-[#A90F20] text-white text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 shadow-[0_0_15px_rgba(255,48,48,0.3)] disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -295,8 +305,11 @@ export function ProjectForm({ projectToEdit, onSuccess, onCancel }: ProjectFormP
           <div className="bg-[#101010] border border-[#262626] rounded-2xl p-3 shadow-2xl">
             <div className="w-full mb-3">
               <YouTubeEmbed
+                key={`${previewSource}-${previewVideoId}-${customThumbnail}`}
                 videoId={previewVideoId}
                 title={title || 'Sample Showreel Title'}
+                source={previewSource}
+                sourceUrl={youtubeUrl}
                 customThumbnail={customThumbnail}
                 autoPlayOnClick={false}
               />

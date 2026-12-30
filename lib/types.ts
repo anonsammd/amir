@@ -3,6 +3,7 @@ export interface Project {
   title: string;
   youtubeUrl: string;
   youtubeId: string;
+  source?: 'youtube' | 'instagram';
   category: string;
   description?: string;
   customThumbnail?: string;
