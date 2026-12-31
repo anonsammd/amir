@@ -10,7 +10,11 @@ const contactSchema = z.object({
   name: z.string().min(2, 'Please enter your name'),
   email: z.string().email('Please enter a valid email address'),
   projectType: z.string().min(1, 'Please select a project type'),
-  phoneNumber: z.string().min(6, 'Please enter a valid phone number'),
+  phoneNumber: z
+    .string()
+    .trim()
+    .refine((val) => val === '' || val.length >= 6, 'Please enter a valid phone number')
+    .optional(),
   message: z.string().min(10, 'Message must be at least 10 characters'),
 });
 
@@ -219,10 +223,12 @@ export function ContactSection() {
                     className={inputBaseClass}
                   >
                     <option value="Short-Form Reel (9:16)">Short-Form Reel (9:16)</option>
-                    <option value="Event Recap Film">Event Recap Film</option>
                     <option value="YouTube Long-Form Edit">YouTube Long-Form Edit</option>
                     <option value="Brand / Commercial Ad">Brand / Commercial Ad</option>
-                    <option value="Full Channel Management">Full Channel Editing</option>
+                    <option value="Branding">Branding</option>
+                    <option value="Social Media Marketing">Social Media Marketing</option>
+                    <option value="Motion Graphics">Motion Graphics</option>
+                    <option value="Graphic Design">Graphic Design</option>
                     <option value="Other Creative Work">Other Creative Work</option>
                   </select>
                   {errors.projectType && (
@@ -230,19 +236,18 @@ export function ContactSection() {
                   )}
                 </div>
 
-                {/* Phone Number Input */}
+                {/* Phone Number Input (Optional) */}
                 <div>
                   <label
                     htmlFor="contact-phone"
                     className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2"
                   >
                     <Phone className="w-3.5 h-3.5 inline mr-1.5 text-[var(--brand-red-text)]" />
-                    Phone Number *
+                    Phone Number <span className="font-medium lowercase opacity-75">(optional)</span>
                   </label>
                   <input
                     id="contact-phone"
                     type="tel"
-                    required
                     {...register('phoneNumber')}
                     placeholder="e.g. +91 XXXXX XXXXX"
                     className={inputBaseClass}
